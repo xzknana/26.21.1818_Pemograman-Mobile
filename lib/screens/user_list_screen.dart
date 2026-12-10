@@ -11,17 +11,16 @@ class UserListScreen extends StatefulWidget {
 }
 
 class _UserListScreenState extends State<UserListScreen> {
-  // Controller untuk pencarian
+  // Controller pencarian
   final TextEditingController _searchController = TextEditingController();
 
-  // Kata kunci pencarian
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
 
-    // Listener untuk pencarian real-time
+    // Listener pencarian real-time
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();
@@ -67,21 +66,31 @@ class _UserListScreenState extends State<UserListScreen> {
             ),
           ),
 
-          // Daftar user
+          // Loading indicator menggunakan context.select
+          Builder(
+            builder: (context) {
+              final isLoading = context.select<UserProvider, bool>(
+                (UserProvider p) => p.isLoading,
+              );
+
+              if (isLoading) {
+                return const LinearProgressIndicator();
+              }
+
+              return const SizedBox.shrink();
+            },
+          ),
+
+          // Daftar user menggunakan context.select
           Expanded(
             child: Builder(
               builder: (context) {
-                // Mengambil state hanya ketika users berubah
-                final users = context.select(
-                  (UserProvider provider) => provider.users,
-                );
-
-                final isLoading = context.select(
-                  (UserProvider provider) => provider.isLoading,
+                final users = context.select<UserProvider, List>(
+                  (UserProvider p) => p.users,
                 );
 
                 final errorMessage = context.select(
-                  (UserProvider provider) => provider.errorMessage,
+                  (UserProvider p) => p.errorMessage,
                 );
 
                 // Filter berdasarkan nama atau email
@@ -93,22 +102,17 @@ class _UserListScreenState extends State<UserListScreen> {
                       email.contains(_searchQuery);
                 }).toList();
 
-                // Loading
-                if (isLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                // Error
+                // Menampilkan error
                 if (errorMessage != null) {
                   return Center(child: Text(errorMessage));
                 }
 
-                // Data tidak ditemukan
+                // Jika data kosong
                 if (filteredUsers.isEmpty) {
                   return const Center(child: Text('User tidak ditemukan'));
                 }
 
-                // Menampilkan hasil pencarian
+                // Menampilkan daftar user
                 return ListView.builder(
                   itemCount: filteredUsers.length,
                   itemBuilder: (context, index) {
@@ -128,7 +132,6 @@ class _UserListScreenState extends State<UserListScreen> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(user.email),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                       ),
                     );
                   },
