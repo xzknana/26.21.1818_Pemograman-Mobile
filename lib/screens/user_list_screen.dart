@@ -22,11 +22,14 @@ class _UserListScreenState extends State<UserListScreen> {
   void initState() {
     super.initState();
 
-    // Listener pencarian real-time
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();
       });
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<UserProvider>().fetchUsers();
     });
   }
 
@@ -43,6 +46,15 @@ class _UserListScreenState extends State<UserListScreen> {
         title: const Text('Daftar User'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Force Refresh',
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              context.read<UserProvider>().forceRefresh();
+            },
+          ),
+        ],
       ),
 
       body: Column(
