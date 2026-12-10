@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/user_provider.dart';
+import '../models/user.dart';
+import 'user_detail_screen.dart';
 
 class UserListScreen extends StatefulWidget {
   const UserListScreen({super.key});
@@ -125,13 +127,30 @@ class _UserListScreenState extends State<UserListScreen> {
                       ),
                       child: ListTile(
                         leading: CircleAvatar(
-                          child: Text(user.name[0].toUpperCase()),
+                          backgroundColor: Colors.deepPurple,
+                          child: Text(
+                            user.initial,
+                            style: const TextStyle(color: Colors.white),
+                          ),
                         ),
                         title: Text(
                           user.name,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(user.email),
+                        trailing: const Icon(Icons.chevron_right),
+
+                        // Navigasi ke halaman detail user
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return UserDetailScreen(user: user);
+                              },
+                            ),
+                          );
+                        },
                       ),
                     );
                   },

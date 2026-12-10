@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
+import '../screens/user_detail_screen.dart';
 
 /// Widget untuk menampilkan satu kartu user.
 class UserCard extends StatelessWidget {
@@ -37,7 +38,14 @@ class UserCard extends StatelessWidget {
           ],
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => UserDetailScreen(user: user),
+            ),
+          );
+        },
       ),
     );
   }
